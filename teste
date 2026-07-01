@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Hardtec</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 10px;
+  background: #f5f5f5;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+input, select, button {
+  padding: 10px;
+  font-size: 16px;
+}
+
+button {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+.container {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.coluna {
+  min-width: 160px;
+  background: white;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.card {
+  background: #eaeaea;
+  margin: 6px 0;
+  padding: 6px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>📅 Hardtec</h1>
+
+<div class="form">
+  <input id="cliente" placeholder="Cliente">
+  <input id="servico" placeholder="Serviço">
+  <input id="data" type="date">
+
+  <label>Equipe:</label>
+  <select id="tecnicos" multiple>
+    <option>Flávio</option>
+    <option>Roni</option>
+    <option>Tiago</option>
+    <option>Thiago</option>
+  </select>
+
+  <button onclick="adicionar()">Adicionar</button>
+</div>
+
+<h2>📅 Agenda</h2>
+<div class="container" id="agenda"></div>
+
+<h2>🧩 Encaixes</h2>
+<div id="encaixes"></div>
+
+<script>
+let agenda = JSON.parse(localStorage.getItem("agenda")) || [];
+let encaixes = JSON.parse(localStorage.getItem("encaixes")) || [];
+
+const dias = ["Seg", "Ter", "Qua", "Qui", "Sex"];
+
+function salvar() {
+  localStorage.setItem("agenda", JSON.stringify(agenda));
+  localStorage.setItem("encaixes", JSON.stringify(encaixes));
+}
+
+function pegarTecnicos() {
+  let select = document.getElementById("tecnicos");
+  return Array.from(select.selectedOptions).map(o => o.value);
+}
+
+function validarEquipe(tecnicos) {
+  if (tecnicos.includes("Flávio") && tecnicos.includes("Roni")) {
+    alert("⚠️ Evite Flávio + Roni juntos (mas permitido)");
+  }
+}
+
+function adicionar() {
+  let cliente = clienteInput.value;
+  let servico = servicoInput.value;
+  let data = dataInput.value;
+  let tecnicos = pegarTecnicos();
+
+  validarEquipe(tecnicos);
+
+  let item = { cliente, servico, tecnicos };
+
+  if (!data) {
+    encaixes.push(item);
+  } else {
+    item.data = data;
+    agenda.push(item);
+  }
+
+  salvar();
+  render();
+}
+
+function render() {
+  let agendaDiv = document.getElementById("agenda");
+  agendaDiv.innerHTML = "";
+
+  dias.forEach((d, i) => {
+    let col = document.createElement("div");
+    col.className = "coluna";
+    col.innerHTML = "<h3>" + d + "</h3>";
+
+    agenda.forEach(item => {
+      let dia = new Date(item.data).getDay();
+      if (dia === i + 1) {
+        col.innerHTML += `
+          <div class="card">
+            <b>${item.cliente}</b><br>
+            ${item.servico}<br>
+            👨‍🔧 ${item.tecnicos.join(", ")}
+          </div>
+        `;
+      }
+    });
+
+    agendaDiv.appendChild(col);
+  });
+
+  let encDiv = document.getElementById("encaixes");
+  encDiv.innerHTML = "";
+
+  encaixes.forEach(item => {
+    encDiv.innerHTML += `
+      <div class="card">
+        <b>${item.cliente}</b> - ${item.servico}<br>
+        👨‍🔧 ${item.tecnicos.join(", ")}
+      </div>
+    `;
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
